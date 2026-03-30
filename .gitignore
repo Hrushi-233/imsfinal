@@ -1,19 +1,19 @@
-# Environment variables
+# Environment variables (Sensitive)
 .env
 
-# Python cache
+# Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+env/
+venv/
+.venv/
 
-# Local databases
+# Local database (if any)
 *.db
 *.sqlite
 
 # OS files
 .DS_Store
 Thumbs.db
-
-# Flask session files
-.flask_session/
