@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Dashboard{% endblock %} - Inventory Pro</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-logo">
+                <span>📦</span>
+                <h1>Inventory Pro</h1>
+            </div>
+
+            <div class="nav-links">
+                {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('dashboard') }}" class="sidebar-link {% if request.path == url_for('dashboard') %}active{% endif %}">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                {% endif %}
+                <a href="{{ url_for('products') }}" class="sidebar-link {% if request.path == url_for('products') %}active{% endif %}">
+                    <i data-lucide="package"></i>
+                    <span>Products</span>
+                </a>
+                
+                {% if session.get('role') == 'staff' %}
+                <a href="{{ url_for('sales') }}" class="sidebar-link {% if request.path == url_for('sales') %}active{% endif %}">
+                    <i data-lucide="shopping-cart"></i>
+                    <span>My Orders</span>
+                </a>
+                {% endif %}
+
+                <a href="{{ url_for('categories') }}" class="sidebar-link {% if request.path == url_for('categories') %}active{% endif %}">
+                    <i data-lucide="tags"></i>
+                    <span>Categories</span>
+                </a>
+
+                {% if session.get('role') == 'admin' %}
+                <a href="{{ url_for('sales_history') }}" class="sidebar-link {% if request.path == url_for('sales_history') %}active{% endif %}">
+                    <i data-lucide="history"></i>
+                    <span>Sales History</span>
+                </a>
+                <a href="{{ url_for('purchases') }}" class="sidebar-link {% if request.path == url_for('purchases') %}active{% endif %}">
+                    <i data-lucide="credit-card"></i>
+                    <span>Purchases</span>
+                </a>
+                <a href="{{ url_for('stock_alerts') }}" class="sidebar-link {% if request.path == url_for('stock_alerts') %}active{% endif %}">
+                    <i data-lucide="bell"></i>
+                    <span>Stock Alerts</span>
+                </a>
+                <a href="{{ url_for('activity_logs') }}" class="sidebar-link {% if request.path == url_for('activity_logs') %}active{% endif %}">
+                    <i data-lucide="activity"></i>
+                    <span>Activity Logs</span>
+                </a>
+                <a href="{{ url_for('suppliers') }}" class="sidebar-link {% if request.path == url_for('suppliers') %}active{% endif %}">
+                    <i data-lucide="contact"></i>
+                    <span>Suppliers</span>
+                </a>
+                <a href="{{ url_for('users') }}" class="sidebar-link {% if request.path == url_for('users') %}active{% endif %}">
+                    <i data-lucide="users"></i>
+                    <span>User Directory</span>
+                </a>
+                {% endif %}
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header>
+                <h2>{% block page_title %}Dashboard Overview{% endblock %}</h2>
+                
+                <div class="user-info">
+                    <div class="user-details">
+                        <span class="user-welcome">Welcome back,</span>
+                        <span class="user-name">
+                            {{ session.get('name', 'User') }}
+                            {% if session.get('role') == 'admin' %}
+                            <span class="admin-tag">Admin</span>
+                            {% endif %}
+                        </span>
+                    </div>
+                    <form action="{{ url_for('logout') }}" method="POST">
+                        <button type="submit" class="logout-btn">Logout</button>
+                    </form>
+                </div>
+            </header>
+
+            <!-- Page Content -->
+            <div class="page-container animate-fade">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="badge badge-{{ 'emerald' if category == 'success' else 'red' }}" style="padding: 1rem; width: 100%; margin-bottom: 1.5rem; text-transform: none;">
+                        {{ message }}
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+
+    <!-- Lucide Init -->
+    <script>
+        lucide.createIcons();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

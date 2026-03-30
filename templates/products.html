@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}Products{% endblock %}
+{% block page_title %}Product Management{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <p class="text-secondary font-medium">
+        {{ 'Manage and monitor your warehouse inventory.' if session.get('role') == 'admin' else 'View current warehouse inventory levels.' }}
+    </p>
+    {% if session.get('role') == 'admin' %}
+    <button onclick="showModal('product-modal')" class="btn btn-primary">
+        <i data-lucide="plus"></i> Add Product
+    </button>
+    {% endif %}
+</div>
+
+<div class="table-container animate-fade">
+    <table class="w-full">
+        <thead>
+            <tr>
+                <th>Product Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Supplier</th>
+                {% if session.get('role') == 'admin' %}
+                <th style="text-align: right;">Actions</th>
+                {% endif %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+            <tr>
+                <td>
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-weight: 700; color: var(--text-primary);">{{ p.name }}</span>
+                        <span style="font-size: 0.75rem; color: var(--text-secondary);">{{ p.description or 'No description' }}</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="badge badge-slate">{{ p.category.name if p.category else 'N/A' }}</span>
+                </td>
+                <td style="font-weight: 700;">${{ "%.2f"|format(p.price) }}</td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="font-weight: 700; color: {{ 'var(--amber)' if p.quantity < 10 else 'var(--text-primary)' }};">
+                            {{ p.quantity }}
+                        </span>
+                        {% if p.quantity < 10 %}
+                        <span style="width: 0.5rem; height: 0.5rem; background-color: var(--amber); border-radius: 50%; display: inline-block;"></span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td style="color: var(--text-secondary); font-weight: 500;">{{ p.supplier.name if p.supplier else 'N/A' }}</td>
+                {% if session.get('role') == 'admin' %}
+                <td style="text-align: right;">
+                    {% if session.get('role') == 'staff' %}
+                        {% if p.id in wishlist_ids %}
+                        <form action="{{ url_for('remove_from_wishlist', id=p.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-icon" title="Remove from Wishlist">
+                                <i data-lucide="star" style="width: 1rem; height: 1rem; color: #d946ef; fill: #d946ef;"></i>
+                            </button>
+                        </form>
+                        {% else %}
+                        <form action="{{ url_for('add_to_wishlist', id=p.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-icon" title="Add to Wishlist">
+                                <i data-lucide="star" style="width: 1rem; height: 1rem; color: var(--text-secondary);"></i>
+                            </button>
+                        </form>
+                        {% endif %}
+                    {% endif %}
+                    
+                    {% if session.get('role') == 'admin' %}
+                    <button class="btn btn-icon" title="Edit" onclick='editProduct({{ p.to_dict()|tojson }})'>
+                        <i data-lucide="edit-3" style="width: 1rem; height: 1rem; color: var(--text-secondary);"></i>
+                    </button>
+                    <form action="{{ url_for('delete_product', id=p.id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Are you sure?')">
+                        <button type="submit" class="btn btn-icon" title="Delete">
+                            <i data-lucide="trash-2" style="width: 1rem; height: 1rem; color: var(--red);"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </td>
+                {% endif %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if not products %}
+    <div style="padding: 5rem; text-align: center; color: var(--text-secondary); font-weight: 500; font-style: italic;">
+        No products found. Add your first product to get started!
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div id="product-modal" class="modal-root" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="auth-card" style="max-width: 600px; padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+            <h3 id="modal-title" style="font-size: 1.25rem; font-weight: 800;">Add New Product</h3>
+            <button onclick="hideModal('product-modal')" style="background: none; border: none; cursor: pointer; color: var(--text-secondary);"><i data-lucide="x"></i></button>
+        </div>
+        
+        <form id="product-form" action="{{ url_for('add_product') }}" method="POST">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                <div style="grid-column: span 2;">
+                    <div class="form-group">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" name="name" id="p-name" class="form-control" required>
+                    </div>
+                </div>
+                <div style="grid-column: span 2;">
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" id="p-desc" class="form-control" style="height: 80px;"></textarea>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label class="form-label">Price ($)</label>
+                        <input type="number" step="0.01" name="price" id="p-price" class="form-control" required>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" name="quantity" id="p-qty" class="form-control" required>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select name="category_id" id="p-cat" class="form-control">
+                            <option value="">Select Category</option>
+                            {% for c in categories %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <div class="form-group">
+                        <label class="form-label">Supplier</label>
+                        <select name="supplier_id" id="p-sup" class="form-control">
+                            <option value="">Select Supplier</option>
+                            {% for s in suppliers %}
+                            <option value="{{ s.id }}">{{ s.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">Save Product</button>
+                <button type="button" onclick="hideModal('product-modal')" class="btn" style="flex: 1; justify-content: center; background: var(--border-color); color: var(--text-secondary);">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .btn-icon {
+        padding: 0.5rem;
+        background: transparent;
+    }
+    .btn-icon:hover {
+        background: var(--border-color);
+    }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function showModal(id) {
+        const modal = document.getElementById(id);
+        modal.style.display = 'flex';
+        document.getElementById('modal-title').textContent = 'Add New Product';
+        document.getElementById('product-form').action = "{{ url_for('add_product') }}";
+        document.getElementById('product-form').reset();
+    }
+
+    function hideModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function editProduct(p) {
+        showModal('product-modal');
+        document.getElementById('modal-title').textContent = 'Edit Product';
+        document.getElementById('product-form').action = `/products/edit/${p.id}`;
+        
+        document.getElementById('p-name').value = p.name;
+        document.getElementById('p-desc').value = p.description || '';
+        document.getElementById('p-price').value = p.price;
+        document.getElementById('p-qty').value = p.quantity;
+        document.getElementById('p-cat').value = p.category_id || '';
+        document.getElementById('p-sup').value = p.supplier_id || '';
+    }
+</script>
+{% endblock %}

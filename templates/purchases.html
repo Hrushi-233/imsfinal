@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Purchases{% endblock %}
+{% block page_title %}Inventory Restocking History{% endblock %}
+
+{% block content %}
+<div class="table-container animate-fade">
+    <table class="w-full">
+        <thead>
+            <tr>
+                <th style="width: 150px;">Purchase ID</th>
+                <th>Supplier</th>
+                <th>Total Cost</th>
+                <th style="text-align: right;">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in purchases %}
+            <tr>
+                <td style="font-weight: 800; color: var(--text-primary); font-style: italic;">PUR-{{ p.id }}</td>
+                <td style="color: var(--emerald); font-weight: 800;">{{ p.supplier.name }}</td>
+                <td style="font-weight: 700; color: var(--text-primary); font-size: 0.9rem;">$ {{ "%.2f"|format(p.total_cost) }}</td>
+                <td style="text-align: right; color: var(--text-secondary); font-size: 0.75rem; font-weight: 700;">{{ p.date.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if not purchases %}
+    <div style="padding: 5rem; text-align: center; color: var(--text-secondary); font-style: italic;">
+        No purchase history found.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

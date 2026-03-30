@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}Stock Alerts{% endblock %}
+{% block page_title %}Stock Level Warnings{% endblock %}
+
+{% block content %}
+<div class="table-container animate-fade" style="text-align: center; padding: 2.5rem;">
+    <div class="icon-box icon-amber" style="width: 4rem; height: 4rem; margin: 0 auto 1.5rem;">
+        <i data-lucide="bell" style="width: 2rem;"></i>
+    </div>
+    <h4 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 2.5rem;">Inventory level alerts</h4>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; text-align: left;">
+        {% for a in alerts %}
+        <div style="padding: 1.5rem; background-color: #fffbeb; border: 1px solid #fef3c7; border-radius: 1.5rem;">
+            <h5 style="font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">{{ a.product.name }}</h5>
+            <p style="font-size: 0.875rem; color: #92400e; font-weight: 700; margin-bottom: 1rem;">
+                Current Stock: {{ a.product.quantity }}
+            </p>
+            <div style="width: 100%; height: 0.5rem; background-color: #fde68a; border-radius: 100px; overflow: hidden;">
+                <div style="height: 100%; background-color: #f59e0b; width: {{ ((a.product.quantity or 0) / a.threshold * 100)|round|int if a.threshold > 0 else 0 }}%;"></div>
+            </div>
+            <p style="font-size: 0.7rem; color: #b45309; margin-top: 0.5rem; font-weight: 600;">Threshold: {{ a.threshold }} units</p>
+        </div>
+        {% endfor %}
+        
+        {% if not alerts %}
+        <div style="grid-column: span 3; padding: 3rem; color: var(--text-secondary); font-weight: 500; font-style: italic;">
+            No stock alerts at this time. All inventory levels are healthy!
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

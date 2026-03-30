@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Sales History{% endblock %}
+{% block page_title %}Order History{% endblock %}
+
+{% block content %}
+<div class="table-container animate-fade">
+    <table class="w-full">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Cashier</th>
+                <th>Total</th>
+                <th>Items</th>
+                <th style="text-align: right;">Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for s in sales %}
+            <tr>
+                <td style="font-weight: 800; color: var(--text-primary);">ORD-{{ s.id }}</td>
+                <td style="color: var(--text-secondary); font-weight: 600;">{{ s.user.name }}</td>
+                <td style="font-weight: 800; color: var(--primary); font-size: 1rem;">$ {{ "%.2f"|format(s.total_amount) }}</td>
+                <td>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        {% for item in s.items %}
+                        <span class="badge badge-slate" style="font-size: 0.65rem;">x{{ item.quantity }} {{ item.product.name }}</span>
+                        {% endfor %}
+                    </div>
+                </td>
+                <td style="text-align: right; color: var(--text-secondary); font-size: 0.75rem; font-weight: 700;">{{ s.date.strftime('%Y-%m-%d %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if not sales %}
+    <div style="padding: 5rem; text-align: center; color: var(--text-secondary); font-weight: 500; font-style: italic;">
+        No sales history found.
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

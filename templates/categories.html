@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Categories{% endblock %}
+{% block page_title %}Product Categories{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <p class="text-secondary font-medium">Browse product categories.</p>
+    {% if session.get('role') == 'admin' %}
+    <button onclick="showModal('cat-modal')" class="btn btn-primary">
+        <i data-lucide="plus"></i> Add Category
+    </button>
+    {% endif %}
+</div>
+
+<div class="table-container animate-fade" style="max-width: 800px; margin: 0 auto;">
+    <table class="w-full">
+        <thead>
+            <tr>
+                <th style="width: 100px;">ID</th>
+                <th style="text-align: right;">Category Name</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in categories %}
+            <tr>
+                <td style="color: var(--text-secondary); font-weight: 700;">#{{ c.id }}</td>
+                <td style="text-align: right; font-weight: 800; color: var(--text-primary); font-size: 1rem;">{{ c.name }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% if not categories %}
+    <div style="padding: 5rem; text-align: center; color: var(--text-secondary); font-weight: 500; font-style: italic;">
+        No categories found.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Category Modal -->
+<div id="cat-modal" class="modal-root" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="auth-card" style="max-width: 450px; padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 800;">Add New Category</h3>
+            <button onclick="hideModal('cat-modal')" style="background: none; border: none; cursor: pointer; color: var(--text-secondary);"><i data-lucide="x"></i></button>
+        </div>
+        
+        <form action="{{ url_for('add_category') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">Category Name</label>
+                <input type="text" name="name" class="form-control" required placeholder="e.g. Tablets, Accessories">
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">Add Category</button>
+                <button type="button" onclick="hideModal('cat-modal')" class="btn" style="flex: 1; justify-content: center; background: var(--border-color); color: var(--text-secondary);">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function hideModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+</script>
+{% endblock %}

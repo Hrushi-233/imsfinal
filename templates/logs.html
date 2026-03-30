@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Activity Logs{% endblock %}
+{% block page_title %}System Activity Audit{% endblock %}
+
+{% block content %}
+<div class="table-container animate-fade">
+    <table class="w-full">
+        <tbody class="divide-y divide-slate-50">
+            {% for l in logs %}
+            <tr>
+                <td style="padding: 1.25rem 2rem; display: flex; align-items: center; gap: 1rem;">
+                    <div class="icon-box" style="width: 2.5rem; height: 2.5rem; background-color: #f8fafc; color: #94a3b8; margin: 0;">
+                        <i data-lucide="activity" style="width: 1rem;"></i>
+                    </div>
+                    <div>
+                        <p style="font-size: 0.875rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">{{ l.action }}</p>
+                        <p style="font-size: 0.75rem; color: var(--text-secondary); font-weight: 600;">
+                            {{ l.user.name }} • {{ l.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}
+                        </p>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+            
+            {% if not logs %}
+            <tr>
+                <td style="padding: 5rem; text-align: center; color: var(--text-secondary); font-style: italic;">
+                    No activity logs recorded yet.
+                </td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,5 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
-from datetime import datetime
+from datetime import datetime, timezone
 from werkzeug.security import generate_password_hash, check_password_hash
 
 db = SQLAlchemy()
@@ -46,12 +46,24 @@ class Product(db.Model):
     category = db.relationship('Category', backref='products')
     supplier = db.relationship('Supplier', backref='products')
 
+    def to_dict(self):
+        return {
+            'id': self.id,
+            'name': self.name,
+            'description': self.description,
+            'category_id': self.category_id,
+            'price': float(self.price) if self.price else 0.0,
+            'quantity': self.quantity,
+            'supplier_id': self.supplier_id
+        }
+
 class Sale(db.Model):
     __tablename__ = 'sales'
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
     total_amount = db.Column(db.Numeric(10, 2))
-    date = db.Column(db.DateTime, default=datetime.utcnow)
+    status = db.Column(db.String(20), default='Completed') # Added status
+    date = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     
     user = db.relationship('User', backref='sales')
 
@@ -66,12 +78,30 @@ class SaleItem(db.Model):
     sale = db.relationship('Sale', backref='items')
     product = db.relationship('Product')
 
+class WishlistItem(db.Model):
+    __tablename__ = 'wishlist_items'
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'))
+    
+    user = db.relationship('User', backref='wishlist')
+    product = db.relationship('Product')
+
+class ActivityLog(db.Model):
+    __tablename__ = 'activity_logs'
+    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
+    action = db.Column(db.Text)
+    timestamp = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    
+    user = db.relationship('User', backref='activity_logs')
+
 class Purchase(db.Model):
     __tablename__ = 'purchases'
     id = db.Column(db.Integer, primary_key=True, autoincrement=True)
     supplier_id = db.Column(db.Integer, db.ForeignKey('suppliers.id'))
     total_cost = db.Column(db.Numeric(10, 2))
-    date = db.Column(db.DateTime, default=datetime.utcnow)
+    date = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
     
     supplier = db.relationship('Supplier', backref='purchases')
 
@@ -94,12 +124,3 @@ class StockAlert(db.Model):
     alert_status = db.Column(db.Boolean)
     
     product = db.relationship('Product', backref='alerts')
-
-class ActivityLog(db.Model):
-    __tablename__ = 'activity_logs'
-    id = db.Column(db.Integer, primary_key=True, autoincrement=True)
-    user_id = db.Column(db.Integer, db.ForeignKey('users.id'))
-    action = db.Column(db.Text)
-    timestamp = db.Column(db.DateTime, default=datetime.utcnow)
-    
-    user = db.relationship('User', backref='activity_logs')

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}User Directory{% endblock %}
+{% block page_title %}System Access Management{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <p class="text-secondary font-medium">Manage system users and their roles.</p>
+    {% if session.get('role') == 'admin' %}
+    <button onclick="showModal('user-modal')" class="btn btn-primary" style="background-color: #9333ea; box-shadow: 0 10px 15px -3px rgba(147, 51, 234, 0.2);">
+        <i data-lucide="user-plus"></i> Add User
+    </button>
+    {% endif %}
+</div>
+
+<div class="table-container animate-fade">
+    <table class="w-full">
+        <thead>
+            <tr>
+                <th>Full Name</th>
+                <th>Email</th>
+                <th style="text-align: right;">Role</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td style="font-weight: 800; color: var(--text-primary);">{{ u.name }}</td>
+                <td style="color: var(--text-secondary); font-weight: 600;">{{ u.email }}</td>
+                <td style="text-align: right;">
+                    <span class="badge {{ 'badge-blue' if u.role == 'admin' else 'badge-slate' }}" style="font-style: italic;">{{ u.role }}</span>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Add User Modal -->
+<div id="user-modal" class="modal-root" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="auth-card" style="max-width: 450px; padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 800;">Add New User</h3>
+            <button onclick="hideModal('user-modal')" style="background: none; border: none; cursor: pointer; color: var(--text-secondary);"><i data-lucide="x"></i></button>
+        </div>
+        
+        <form action="{{ url_for('add_user') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="staff@example.com" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Role</label>
+                <select name="role" class="form-control">
+                    <option value="staff">Staff</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center; background-color: #9333ea;">Add User</button>
+                <button type="button" onclick="hideModal('user-modal')" class="btn" style="flex: 1; justify-content: center; background: var(--border-color); color: var(--text-secondary);">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function hideModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+</script>
+{% endblock %}

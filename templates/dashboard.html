@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="stats-grid animate-fade">
+    <div class="stat-card">
+        <div class="icon-box icon-blue">
+            <i data-lucide="package"></i>
+        </div>
+        <p class="stat-label">Total Products</p>
+        <h3 class="stat-value">{{ stats.total_products }}</h3>
+    </div>
+    
+    <div class="stat-card">
+        <div class="icon-box icon-emerald">
+            <i data-lucide="shopping-cart"></i>
+        </div>
+        <p class="stat-label">Recent Sales</p>
+        <h3 class="stat-value">{{ stats.recent_sales }}</h3>
+    </div>
+    
+    <div class="stat-card">
+        <div class="icon-box icon-amber">
+            <i data-lucide="bell"></i>
+        </div>
+        <p class="stat-label">Low Stock Alerts</p>
+        <h3 class="stat-value" style="color: var(--amber);">{{ stats.low_stock_alerts }}</h3>
+    </div>
+</div>
+
+<div class="table-container animate-fade" style="padding: 2rem; margin-top: 1rem;">
+    <h4 style="font-size: 1.125rem; font-weight: 800; margin-bottom: 2rem;">Sales Trend (30 Days)</h4>
+    <div style="height: 350px;">
+        <canvas id="salesChart"></canvas>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const trendData = {{ trend_data | tojson }};
+    const ctx = document.getElementById('salesChart').getContext('2d');
+    
+    new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: trendData.map(d => d.name),
+            datasets: [{
+                label: 'Daily Sales ($)',
+                data: trendData.map(d => d.sales),
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.05)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointBackgroundColor: '#fff',
+                pointBorderColor: '#2563eb',
+                pointBorderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { borderDash: [5, 5], color: '#f1f5f9' },
+                    ticks: { font: { weight: 'bold', family: 'Inter' }, color: '#94a3b8' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { weight: 'bold', family: 'Inter' }, color: '#94a3b8' }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

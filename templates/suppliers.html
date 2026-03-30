@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Suppliers{% endblock %}
+{% block page_title %}Supplier Management{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-8">
+    <p class="text-secondary font-medium">Manage your network of product suppliers.</p>
+    {% if session.get('role') == 'admin' %}
+    <button onclick="showModal('sup-modal')" class="btn btn-primary">
+        <i data-lucide="plus"></i> Add Supplier
+    </button>
+    {% endif %}
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+    {% for s in suppliers %}
+    <div class="stat-card animate-fade">
+        <h4 style="font-size: 1.125rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--text-primary);">{{ s.name }}</h4>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="display: flex; align-items: start; gap: 0.75rem; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">
+                <i data-lucide="phone" style="width: 1rem; color: var(--primary);"></i>
+                <span>{{ s.contact }}</span>
+            </div>
+            <div style="display: flex; align-items: start; gap: 0.75rem; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">
+                <i data-lucide="mail" style="width: 1rem; color: var(--emerald);"></i>
+                <span>{{ s.email }}</span>
+            </div>
+            <div style="display: flex; align-items: start; gap: 0.75rem; font-size: 0.8rem; font-weight: 600; color: var(--text-secondary);">
+                <i data-lucide="map-pin" style="width: 1rem; color: var(--amber);"></i>
+                <span>{{ s.address }}</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    
+    {% if not suppliers %}
+    <div style="grid-column: span 3; padding: 5rem; text-align: center; color: var(--text-secondary); font-style: italic;">
+        No suppliers found.
+    </div>
+    {% endif %}
+</div>
+
+<!-- Add Supplier Modal -->
+<div id="sup-modal" class="modal-root" style="display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.4); backdrop-filter: blur(4px); z-index: 50; align-items: center; justify-content: center; padding: 1rem;">
+    <div class="auth-card" style="max-width: 500px; padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 800;">Add New Supplier</h3>
+            <button onclick="hideModal('sup-modal')" style="background: none; border: none; cursor: pointer; color: var(--text-secondary);"><i data-lucide="x"></i></button>
+        </div>
+        
+        <form action="{{ url_for('add_supplier') }}" method="POST">
+            <div class="form-group">
+                <label class="form-label">Supplier Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Contact Number</label>
+                <input type="text" name="contact" class="form-control" placeholder="+1 (555) 000-0000" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="sales@supplier.com" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Address</label>
+                <textarea name="address" class="form-control" style="height: 80px;"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1; justify-content: center;">Add Supplier</button>
+                <button type="button" onclick="hideModal('sup-modal')" class="btn" style="flex: 1; justify-content: center; background: var(--border-color); color: var(--text-secondary);">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showModal(id) {
+        document.getElementById(id).style.display = 'flex';
+    }
+    function hideModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+</script>
+{% endblock %}
